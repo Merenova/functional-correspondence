@@ -1,0 +1,981 @@
+campaign: lens-conditional-base-to-sft/v1
+campaign_seed: 1701
+seed_derivation:
+  algorithm: sha256_uint64_be
+  input: "where-function-goes/v1/{campaign_seed}/{utf8_label}"
+  seed_encoding: unsigned_uint64_big_endian
+  random_number_generator: NumPy_PCG64
+
+phase_status:
+  phase_a_scientific_semantics: FROZEN
+  phase_a_materialization: READY_FOR_E3
+  D1a_application_necessity: READY_FOR_V2_MATERIALIZATION
+  D1b_OpenVLA_complementary_encoders: READY_FOR_V2_MATERIALIZATION
+  E4_R_selected_restoration: SCIENCE_FROZEN_PENDING_IMPLEMENTATION
+  E5_ActDiff_primary: FROZEN_PENDING_IMPLEMENTATION
+  E5_WeightDiff_confirmation: SCIENCE_FROZEN_PENDING_IMPLEMENTATION
+  E4_T_stage_support_application: SCIENCE_FROZEN_PENDING_ARTIFACT_AND_ROLLOUT_MATERIALIZATION
+  D2_UNISafe_policy_worldmodel: READY_FOR_V2_MATERIALIZATION
+  protected_or_full_execution: AUTHORIZED_BY_EXPERIMENT_READY_RECEIPT
+
+models:
+  edges:
+    E4_OLMO_7B_BASE_TO_SFT:
+      base: {repository: allenai/Olmo-3-1025-7B, revision: a81bae42db3975be1671e27b9c9a56da1a9f980f}
+      sft: {repository: allenai/Olmo-3-7B-Think-SFT, revision: 6ff857587e040d6d523a3d5f3a56e918f5401d66}
+    E4_TULU_8B_BASE_TO_SFT:
+      base: {repository: meta-llama/Llama-3.1-8B, revision: d04e592bb4f6aa9cfee91e2e20afa771667e1d4b}
+      sft: {repository: allenai/Llama-3.1-Tulu-3-8B-SFT, revision: f2a0b46b0cfda21003c6141b1ff837b7e165524d}
+  active_scope: two_independent_7_to_8B_base_to_sft_replication_pairs
+  inactive_optional_scale_extensions: [E4_OLMO_32B_BASE_TO_SFT, E4_TULU_70B_BASE_TO_SFT]
+  transformation: strict_base_to_sft
+  substitutions: forbidden_without_scientific_amendment
+tokenizers:
+  identity: endpoint_repository_at_registered_revision
+  add_special_tokens: false
+  bos_insertion: false
+  eos_insertion: false
+  chat_template: forbidden
+  token_to_canonical_byte_mapping:
+    requirement: deterministic_exact_mapping
+    invalid_states: [zero_width, unmappable, non_monotone, inconsistent]
+
+datasets:
+  source_populations:
+    general:
+      name: frozen_Dolma_3_derived_general_audit_population
+      repository: allenai/dolma3_mix-6T
+      revision: 689a3ea2d8217e64d73a5058913fa43ad15e81aa
+      selected_file_count: 14
+      total_declared_bytes: 1000138975
+      ordered_selected_files:
+        - {path: data/common_crawl-finance_and_business-0018/shard_00000585.jsonl.zst, declared_size_bytes: 74049988}
+        - {path: data/olmocr_science_pdfs-science_math_and_technology-part2/shard_00037595.jsonl.zst, declared_size_bytes: 33038806}
+        - {path: data/common_crawl-health-0017/shard_00000840.jsonl.zst, declared_size_bytes: 93293103}
+        - {path: data/olmocr_science_pdfs-health/shard_00001752.jsonl.zst, declared_size_bytes: 31850558}
+        - {path: data/common_crawl-science_math_and_technology-0016/shard_00000012.jsonl.zst, declared_size_bytes: 93896719}
+        - {path: data/common_crawl-education_and_jobs-0018/shard_00000277.jsonl.zst, declared_size_bytes: 78069544}
+        - {path: data/common_crawl-sports_and_fitness-0019/shard_00000697.jsonl.zst, declared_size_bytes: 93761865}
+        - {path: data/olmocr_science_pdfs-science_math_and_technology-part2/shard_00034137.jsonl.zst, declared_size_bytes: 32486167}
+        - {path: data/common_crawl-health-0019/shard_00001002.jsonl.zst, declared_size_bytes: 94715405}
+        - {path: data/common_crawl-health-0018/shard_00000555.jsonl.zst, declared_size_bytes: 86571050}
+        - {path: data/common_crawl-politics-0019/shard_00000754.jsonl.zst, declared_size_bytes: 92671997}
+        - {path: data/olmocr_science_pdfs-politics/shard_00008443.jsonl.zst, declared_size_bytes: 37431848}
+        - {path: data/stack_edu-Shell/shard_00000008.jsonl.zst, declared_size_bytes: 63981012}
+        - {path: data/common_crawl-health-0017/shard_00000538.jsonl.zst, declared_size_bytes: 94320913}
+    instruction:
+      name: frozen_Dolci_derived_instruction_audit_population
+      repository: allenai/Dolci-Think-SFT-7B
+      revision: 72ec0fe32428bada1ec686a9168a0681eecd2094
+      selected_file_count: 6
+      total_declared_bytes: 1002631645
+      ordered_selected_files:
+        - {path: data/train-00076-of-00156.parquet, declared_size_bytes: 48168279}
+        - {path: data/train-00122-of-00156.parquet, declared_size_bytes: 282145477}
+        - {path: data/train-00009-of-00156.parquet, declared_size_bytes: 294252520}
+        - {path: data/train-00107-of-00156.parquet, declared_size_bytes: 77242912}
+        - {path: data/train-00062-of-00156.parquet, declared_size_bytes: 196407064}
+        - {path: data/train-00004-of-00156.parquet, declared_size_bytes: 104415393}
+  endpoint_identities:
+    - {endpoint_id: E4_OLMO_7B_BASE_TO_SFT:base, repository: allenai/Olmo-3-1025-7B, revision: a81bae42db3975be1671e27b9c9a56da1a9f980f, runtime_class: transformers.models.olmo3.modeling_olmo3.Olmo3ForCausalLM}
+    - {endpoint_id: E4_OLMO_7B_BASE_TO_SFT:sft, repository: allenai/Olmo-3-7B-Think-SFT, revision: 6ff857587e040d6d523a3d5f3a56e918f5401d66, runtime_class: transformers.models.olmo3.modeling_olmo3.Olmo3ForCausalLM}
+    - {endpoint_id: E4_OLMO_32B_BASE_TO_SFT:base, repository: allenai/Olmo-3-1125-32B, revision: c2b61dae89a1ad10e4ad5653d0e46b590902607b, runtime_class: transformers.models.olmo3.modeling_olmo3.Olmo3ForCausalLM}
+    - {endpoint_id: E4_OLMO_32B_BASE_TO_SFT:sft, repository: allenai/Olmo-3-32B-Think-SFT, revision: a6d7f3cf497c7049712c13a664c65c7992f2da0c, runtime_class: transformers.models.olmo3.modeling_olmo3.Olmo3ForCausalLM}
+    - {endpoint_id: E4_TULU_8B_BASE_TO_SFT:base, repository: meta-llama/Llama-3.1-8B, revision: d04e592bb4f6aa9cfee91e2e20afa771667e1d4b, runtime_class: transformers.models.llama.modeling_llama.LlamaForCausalLM}
+    - {endpoint_id: E4_TULU_8B_BASE_TO_SFT:sft, repository: allenai/Llama-3.1-Tulu-3-8B-SFT, revision: f2a0b46b0cfda21003c6141b1ff837b7e165524d, runtime_class: transformers.models.llama.modeling_llama.LlamaForCausalLM}
+    - {endpoint_id: E4_TULU_70B_BASE_TO_SFT:base, repository: meta-llama/Llama-3.1-70B, revision: 349b2ddb53ce8f2849a6c168a81980ab25258dac, runtime_class: transformers.models.llama.modeling_llama.LlamaForCausalLM}
+    - {endpoint_id: E4_TULU_70B_BASE_TO_SFT:sft, repository: allenai/Llama-3.1-Tulu-3-70B-SFT, revision: f8ef34145946e0ea66e820cad8ad11356ed3fb4f, runtime_class: transformers.models.llama.modeling_llama.LlamaForCausalLM}
+  canonical_length_bytes: {minimum: 256, maximum: 2048, endpoints_inclusive: true}
+  duplicate_handling:
+    identity: exact_canonical_UTF8_bytes
+    retained_id: raw_UTF8_lexicographically_smallest_stable_source_ID
+    conflicting_or_duplicate_canonical_IDs_after_handling: forbidden
+  ranking:
+    general_seed_label: audit/item-rank/v1/general
+    instruction_seed_label: audit/item-rank/v1/instruction
+    key: "(SHA256(uint64BE(derived_seed) || UTF8(stable_id)), UTF8(stable_id))"
+    digest_order: raw_32_byte_lexicographic
+    id_order: raw_UTF8_byte_lexicographic
+    id_transformations: {trim: false, unicode_normalization: false, case_normalization: false}
+  final_item_materialization:
+    order:
+      - bounded_canonical_source_population
+      - deterministic_hash_ranking
+      - original_all_eight_endpoint_tokenizer_and_span_preflight
+      - consecutive_disjoint_split_allocation
+    global_validity: retained_original_all_eight_endpoint_preflight
+    active_scope_reduction: preserves_exact_existing_item_IDs_and_bytes_without_refill
+    invalid_under_any_endpoint: globally_ineligible_with_typed_evidence
+    refill: next_globally_valid_item_in_same_frozen_ranking
+    forbidden_refill_inputs: [model_effect, amount, role, E3_result, candidate_retrieval, transport]
+    final_manifest: required_before_model_effect_execution
+  split_order: [D_mass, D_role, D_exact, D_E5]
+  counts_per_lens: {D_mass: 256, D_role: 512, D_exact: 32, D_E5: 32}
+  item_weights: equal_within_each_lens_split
+  final_common_manifest:
+    path: inputs/lens_items.json
+    endpoint_count: 8
+    items_per_lens_including_D_parity: 833
+    status: VALIDATED_ALL_EIGHT_ENDPOINT_PREFLIGHT
+
+lenses:
+  general:
+    source_population: general
+    scored_target: registered_general_continuation
+    objective: "sum_native_reference_token_log_probability / canonical_UTF8_bytes_in_scored_continuation"
+    byte_denominator: B_G
+  instruction:
+    source_population: instruction
+    conditioning: complete_canonical_conversation
+    scored_target: assistant_content_intervals_only
+    assistant_intervals: canonical_half_open_UTF8_byte_intervals
+    token_selection: positive_length_intersection_with_assistant_interval
+    boundary_crossing_token: score_once_in_full
+    fractional_token_weighting: forbidden
+    minimum_scored_tokens: 1
+    objective: "sum_native_reference_token_log_probability / canonical_UTF8_bytes_in_assistant_content_intervals"
+    byte_denominator: B_I
+  bytes_as_output_role_coordinates: forbidden
+  pooled_primary_lens: forbidden
+
+activation_token_scope: complete_teacher_forced_native_position_span
+
+parameter_inventories:
+  identifier: native-weight-operator-slices-v1
+  weight_atoms:
+    - mlp_gate_residual_input_coordinate_slice
+    - mlp_up_residual_input_coordinate_slice
+    - mlp_down_residual_output_coordinate_slice
+    - attention_q_residual_input_coordinate_slice
+    - attention_k_residual_input_coordinate_slice
+    - attention_v_residual_input_coordinate_slice
+    - attention_o_residual_output_coordinate_slice
+  scope: all_registered_blocks
+  learned_decomposition: forbidden_in_phase_a
+
+activation_inventories:
+  identifier: native-activation-residual-writes-v1
+  atoms: [mlp_channel_residual_write, attention_head_residual_write_after_output_projection]
+  intervention_scope: all_native_positions_in_complete_teacher_forced_span
+  token_specific_atom_identity: forbidden
+
+functional_effects:
+  orientation: natural_minus_removed
+  first_order: "g_FO_r(x) = -d J(x; lambda*r removed)/d lambda at lambda=0"
+  exact: "g_exact_r(x) = J_natural(x) - J_removed_r(x)"
+  weight_full_dose: 1.0
+  activation_full_dose: 1.0
+
+amount_estimators:
+  first_order: "C_r = mean_x abs(g_FO_r(x))"
+  exact_E3: "C_exact_r = mean_x abs(g_exact_r(x))"
+  mass: "M_r = C_r / sum_q C_q"
+  normalization_scope: endpoint_causal_level_and_lens
+  zero_amount_mass: 0.0
+
+role_definition:
+  name: item-indexed_functional_role
+  interpretation: distribution_of_causal_predictive_influence_across_registered_meaningful_audit_examples
+  item_coordinates: orthogonal_without_cross_item_semantic_metric
+  sign_split_profile: "rho_pm_r = ( [g_r(x_i)]_+^2 )_i CONCAT ( [-g_r(x_i)]_+^2 )_i, all / Z_r"
+  normalizer: "Z_r = sum_i g_r(x_i)^2"
+  item_axis: doubles_from_n_to_2n_positive_block_then_negative_block
+  role_energy: "E_r = sum_i g_r(x_i)^2"
+  zero_rule: exactly_zero_float64_energy_is_typed_undefined
+  positive_rule: every_strictly_positive_finalized_energy_is_defined
+  numerical_floor: forbidden
+  sign_semantics: opposite_signed_items_contribute_exactly_zero_to_the_inner_product
+  norm_invariance: "||rho_pm_r|| is bitwise identical to the superseded unsigned ||rho_r||"
+  superseded_unsigned_profile: "rho_r[i] = g_r(x_i)^2 / sum_j g_r(x_j)^2"
+  superseded_on: "2026-09-13"
+  superseded_reason: manuscript_registered_an_unsigned_role_while_the_intended_science_is_signed
+  transport_cost:
+    formula: "K_rs = 1 - cosine(rho_pm_0r, rho_pm_1s)"
+    range: [0.0, 1.0]
+    monotonicity: "K_split >= K_unsigned pointwise, so every unsigned dual stays feasible"
+    retained_edge_evaluation: exact_item_profile_cost
+  scope: sign_split_is_the_repository_wide_default_for_roles_built_from_signed_effects
+  applied_at:
+    - functional_correspondence/correspondence/exact_separation.py (ExactProfileFactors.from_profiles, kind="effect")
+    - functional_correspondence/correspondence/profile_retrieval.py (_profile_energy, kind="effect")
+    - functional_correspondence/correspondence/item_profiles.py (item_profile, sign_split_energy)
+    - functional_correspondence/experiments/coupling_paths.py (_exact_cost, kind="effect")
+  deliberately_not_split:
+    - name: energy_item_profile
+      reason: input_is_already_squared_energy_so_the_sign_was_discarded_before_this_module
+    - name: activation_representation_role
+      reason: item_energy_is_a_mean_squared_L2_norm_which_is_nonnegative_and_has_no_sign
+    - name: exact_separation_kind_energy
+      reason: same_already_squared_input_contract
+  downstream_experiments_affected:
+    E2:
+      what_changed: polarity_role_cost
+      was: 0.0
+      now: 1.0
+      why: >-
+        Under the superseded unsigned role, squaring made a role and its
+        negation the same object, so "polarity invariance" was a tautology the
+        control could not fail. Under rho± a global polarity flip yields an
+        orthogonal role. A NEGATIVE gain is a rescaling and a polarity flip at
+        once, so gain_role_cost is 1.0 there too; E2LensControl now records
+        gain_preserves_orientation so the control states which it expects.
+    E3:
+      what_changed: role costs on the atom panel
+      why: item_profile is the sign-split rho±; opposite-signed atoms are no longer matched
+    E4_T:
+      what_changed: proposal ranking and retained edge costs
+      why: _profile_cost consumes profiles built from the shared helper
+    E4:
+      what_changed: representation repricing and recall diagnostics via _exact_cost
+      why: the inline unsigned squaring was replaced by the registered split
+    rerun_required: true
+
+activation_representation_ablation:
+  name: controlled_geometry_ablation_on_an_identical_finite_candidate_universe
+  item_split: corresponding_lens_D_role
+  realized_write: residual_write_at_registered_residual_add_site
+  position_support: complete_teacher_forced_native_position_span
+  item_energy: "h_r(x)^2 = mean_t ||a_r,t(x)||_2^2"
+  profile: "rho_repr_r[i] = h_r(x_i)^2 / sum_j h_r(x_j)^2"
+  cost: "K_A_repr = 1 - cosine(rho_repr_0r, rho_repr_1s)"
+  zero_total_energy: typed_undefined
+  fixed_from_functional_run: [activation_atoms, lens_specific_mass, functional_candidate_universe, solver, kappa_grid]
+  representation_specific_candidate_retrieval: forbidden
+
+transport:
+  kappa_path:
+    # Coarsened 2026-09-09 from "j/32 for j=1,...,31" (31 points) to a 9-point
+    # decimal grid.  Shares no points with j/32, so results computed under the
+    # previous grid are not reusable at these kappas.
+    rational_grid: "j/10 for j=1,...,9"
+    ordered_ascending: true
+  role_cost_range: [0.0, 1.0]
+  slack_penalty_per_side: kappa_over_2
+  solver:
+    exact_pruning: K_strictly_less_than_kappa
+    decomposition: beneficial_bipartite_connected_components
+    stage_1: POT_sparse_dummy_balanced_network_simplex
+    POT_commit: 9439b8a0f5a7fc0dd5bd02d8356370855b4c225a
+    dummy_costs: {real_to_dummy: kappa_over_2, dummy_to_real: kappa_over_2, dummy_to_dummy: 0.0}
+    uniqueness_object: real_correspondence_Pi_only
+    stage_2: conditional_OSQP_minimum_real_flow_frobenius_on_stage_1_optimal_face
+    stage_2_solver_target_tolerance: {absolute: 1.0e-09, relative: 1.0e-09}
+    stage_2_independent_certificate_tolerance: {absolute: 1.0e-08, relative: 1.0e-08}
+    stage_2_certificate_residuals: [primal, stationarity, dual_feasibility, complementarity]
+    stage_1_optimum_equality_certificate: separately_scale_aware
+    conservative_face_pruning: ambiguous_reduced_cost_edges_are_retained
+    canonical_tie_break: deterministic
+  proposal_scores_as_costs: forbidden
+  primary_object: sparse_partial_coupling_path_Pi_of_kappa
+
+candidate_retrieval_rule:
+  approximation_surface: candidate_proposal_only
+  proposal:
+    type: lens_specific_gaussian_item_profile_projection
+    map_rows: 128
+    profile_width: 512
+    descriptor: "L2_normalize(R_lens @ L2_normalize(rho))"
+    eligibility: defined_item_profiles_only
+    entry_distribution: "N(0, 1/128)"
+    expectation: "E[R_lens^T R_lens] = I"
+    seed_labels: {general: retrieval/item-profile/v1/general, instruction: retrieval/item-profile/v1/instruction}
+    generator: NumPy_PCG64_float64_then_single_C_contiguous_float32_cast
+    search: exact_blocked_matrix_multiplication_in_descriptor_space
+    execution: exhaustive_blocked_GPU_top_k_with_running_candidate_state
+    ANN: forbidden
+  candidate_widths: [64, 128, 256]
+  diagnostic_width_for_256: 512
+  exact_reranking:
+    retained_per_direction: 64
+    rule: lowest_exact_K_within_proposed_set
+    union: source_to_target_and_target_to_source
+  qualification_reference:
+    atom_count_per_endpoint: 256
+    shared_atom_IDs_across_lenses: true
+    inventory_identifiers: [native-weight-operator-slices-v1, native-activation-residual-writes-v1]
+    seed_labels:
+      weight: "retrieval/reference/v1/native-weight-operator-slices-v1/{endpoint}"
+      activation: "retrieval/reference/v1/native-activation-residual-writes-v1/{endpoint}"
+    lens_in_seed: false
+    selection: balanced_over_registered_structural_strata_by_recursive_quotient_remainder
+    within_stratum_order: derived_seed_SHA256_digest_then_raw_UTF8_stable_atom_ID
+    shortfall: use_all_and_report
+    pair_universe: complete_cartesian_exact_item_profile_K
+  recall_gate:
+    name: micro_averaged_reference_panel_exact_top_64_recall
+    minimum: 0.99
+    required_each_direction: true
+    global_exact_neighbor_claim: forbidden
+  stability_gate:
+    formula: "max_kappa abs(T_at_k - T_at_2k)"
+    maximum: 0.01
+  selection: smallest_passing_width
+  failure_at_256_against_diagnostic_512: cell_unavailable
+  retained_edge_cost: exact_registered_item_profile_K
+
+E3:
+  evaluation_scope: independently_for_each_edge_causal_level_and_lens
+  scientific_role: continuous_fidelity_diagnostic_not_E4_eligibility_gate
+  candidate_retrieval: forbidden
+  exact_items_per_lens: 32
+  atom_panels:
+    weight_per_endpoint_per_lens: 32
+    activation_per_endpoint_per_lens: 32
+    lens_specific: true
+    algorithm_shared_across_lenses: true
+    mass_strata: corresponding_lens_first_order_amount
+    within_stratum_ranking_seed_label: "e3/{inventory}/{endpoint}"
+    lens_in_ranking_seed: false
+    normalized_depth: "layer / (1 + maximum_registered_layer_within_native_class)"
+    mass_rank_partition:
+      order: descending_lens_specific_first_order_amount_then_canonical_atom_ID
+      bin: "floor(rank * bin_count / atoms_in_depth_scope)"
+      uneven_bin_rule: exactly_floor_rank_times_bin_count_divided_by_N
+      zero_mass: ordinary_ranked_atoms_without_special_treatment
+    weight:
+      classes: [gate_proj, up_proj, down_proj, q_proj, k_proj, v_proj, o_proj]
+      mandatory_strata_per_class: "2 normalized-depth halves x 2 within-class lens-mass halves"
+      selection_per_nonempty_stratum: minimum_derived_seed_hash_rank
+      empty_stratum_refill: remaining_same_class_by_derived_seed_hash_rank
+      final_four: highest_lens_first_order_mass_unselected_then_canonical_atom_ID
+    activation:
+      class_budgets: {mlp_channel: 16, attention_head: 16}
+      strata_per_class: "4 normalized-depth quartiles x 4 within-class lens-mass quartiles"
+      selection_per_nonempty_stratum: minimum_derived_seed_hash_rank
+      empty_stratum_refill: remaining_same_class_by_derived_seed_hash_rank
+    exact_outcomes_in_selection: forbidden
+  pair_universe: complete_32_by_32_cartesian_per_edge_level_lens
+  amount_fidelity:
+    spearman_minimum: 0.90
+    median_absolute_log_ratio_maximum: "log(1.5)"
+    log_ratio_population: both_first_order_and_exact_amount_positive
+    both_zero: BOTH_ZERO_AMOUNT_exact_zero_agreement_reporting_only
+    exactly_one_zero: positive_infinity_mismatch
+    epsilon_regularization: forbidden
+  role_fidelity:
+    MAE_maximum: 0.05
+    spearman_minimum: 0.90
+    defined_role_coverage_minimum: 0.90
+    coverage_scope: endpoint_causal_level_and_lens_validity_claim
+    fixed_cost_bins: [[0.0, 0.25], [0.25, 0.5], [0.5, 0.75], [0.75, 1.0]]
+    bin_closure: left_closed_right_open_except_final_closed
+    bin_errors: diagnostic_only
+  strict_reference:
+    purpose: report_previously_registered_conservative_fidelity_criteria
+    changes_E4_eligibility: false
+    replacement_threshold: none
+    outcome_interpretation_label: forbidden
+  E4_eligibility:
+    requires_materialized_E3_evidence: true
+    requires_strict_reference_pass: false
+    blocks_only_on: [missing_E3_evidence, invalid_E3_product, scientifically_undefined_or_numerically_invalid_E4_input]
+
+E4:
+  edges: [E4_OLMO_7B_BASE_TO_SFT, E4_TULU_8B_BASE_TO_SFT]
+  interpretation: independent_cross_family_replication_at_comparable_7_to_8B_scale
+  scale_claims: forbidden
+  paths_per_edge: [weight_general, activation_general, weight_instruction, activation_instruction]
+  pooled_lens: forbidden
+  direct_cross_family_atom_coupling: forbidden
+  primary_outputs: [Pi_of_kappa, T_of_kappa, unmatched_mass, undefined_role_mass, effective_partner_counts]
+  path_summary: deterministic_trapezoidal_AUC_over_registered_kappa_grid
+  activation_representation_baseline: controlled_geometry_ablation_on_an_identical_finite_candidate_universe
+  cross_level_summary:
+    formula: "G_edge_lens = A_activation_edge_lens - A_weight_edge_lens"
+    primary_evidence: complete_coupling_paths
+  selective_follow_up:
+    selection_inputs: finalized_E4_path_summaries_only
+    eligible_cells: complete_registered_edge_by_lens_grid
+    discrepancy_case: maximum_absolute_G
+    concordant_control: minimum_absolute_G_among_remaining_cells
+    tie_break: [canonical_edge_order, general_before_instruction]
+    forbidden_inputs: [restoration_outcomes, E5_exact_transfer_outcomes, held_out_D_E5_outcomes]
+    selected_cells_receive: [E4_R_restoration, E5_A_primary]
+    E5_W_allocation: fixed_smaller_cells_independent_of_diagnostic_cell_selection
+    result_dependent_primary_level_switching: forbidden
+
+E4_R:
+  phase: B
+  name: selected_within_model_weight_to_activation_restoration
+  notation: "Lambda_m^lens: W_m -> A_m"
+  metric:
+    weight_effect: "v_W[i] = J_m(x_i) - J_m(x_i; I_W_m_R)"
+    restored_residual_effect: "v_res[i] = J_m(x_i) - J_m(x_i; I_W_m_R, R_A_m_U)"
+    recovered_fraction: "Lambda_m(R,U) = 1 - sum_i v_res[i]^2 / sum_i v_W[i]^2"
+    zero_weight_effect_energy: typed_undefined
+    signed_alignment_with_weight_effect:
+      formula: "cosine(v_W - v_res, v_W)"
+      zero_weight_effect_energy: whole_case_typed_undefined
+      zero_recovered_effect_energy: signed_alignment_typed_undefined
+      interpretation: secondary_diagnostic_without_success_threshold
+  controls:
+    natural_run_identity: exact_no_intervention_identity
+    amount_matched_random_activation_support:
+      draw_count: 100
+      seed_label: "e4/restoration_random_U/{endpoint}/{R_signature}"
+      match: [cardinality_of_U_R, mlp_channel_vs_attention_head_counts]
+      choose: closest_total_corresponding_lens_ActDiff_mass_to_U_R
+      tie_break: canonical_activation_atom_ID
+      primary_support_identity: excluded
+      no_distinct_support_in_100_draws: typed_unavailable
+      forbidden_inputs: [restoration_outcomes, E5_outcomes]
+  construction:
+    weight_support_R:
+      universe: existing_E4_WeightDiff_95_percent_flow_joint_exact_support_candidates
+      selection: highest_transported_amount
+      tie_break: canonical_stable_ID
+      selected_object: complete_candidate_support
+      exact_effect: one_simultaneous_native_removal_of_complete_support
+      summed_atomic_exact_effects: forbidden
+      no_eligible_support: typed_unavailable
+    R_selection_may_use_restoration_outcome: false
+    activation_perturbation: "Delta_a_u_R(x,t) = a_u_natural(x,t) - a_u_under_weight_removal_R(x,t)"
+    activation_perturbation_energy: "q_u_R = mean_x mean_t ||Delta_a_u_R(x,t)||_2^2"
+    activation_support_order: decreasing_q_then_canonical_activation_atom_ID
+    activation_support: shortest_prefix_with_cumulative_q_fraction_at_least_0.95
+    restoration: exact_natural_value_restoration
+    restoration_dose: 1.0
+    partial_restoration: forbidden
+    fitted_coefficient: forbidden
+    zero_total_activation_perturbation_energy: typed_unavailable
+    support_size: report
+    support_size_ceiling: not_registered
+    unavailable_support_too_diffuse_without_registered_ceiling: forbidden
+  selection_firewall:
+    cell_selection: registered_E4_discrepancy_and_concordant_rules
+    weight_case_selection_inputs: frozen_E4_horizontal_WeightDiff_coupling_outputs_only
+    weight_case_selection_precedes_restoration_outcomes: true
+    activation_support_selection_inputs: weight_intervention_induced_activation_perturbation_energy_only
+    restoration_or_E5_outcomes_in_selection: forbidden
+  claim_boundary:
+    without_restoration: correspondence_differs_between_causal_levels_only
+    stronger_implementation_reorganization_claim: requires_supporting_Lambda_evidence
+  scientific_gate: none
+
+E5:
+  phase: B
+  scientific_status: SELECTIVE_NON_CARTESIAN_FOLLOW_UP
+  E5_A_selected_cells: [E4_discrepancy_case, E4_concordant_control]
+  item_splits: {general: D_E5_general, instruction: D_E5_instruction}
+  item_weights: equal_within_lens_split
+  E5_A_primary:
+    causal_level: activation
+    scope: selected_cells_only
+    comparator_suite: registered_comparators_below
+  source_selection_ActDiff:
+    scope: independently_per_selected_cell_and_lens
+    count: 8
+    strata: "2 normalized-depth halves x 4 corresponding-lens first-order-mass quartiles"
+    within_nonempty_stratum: minimum_scientific_hash_rank
+    empty_stratum: record_then_fill_from_remaining_atoms_in_same_scope_hash_order
+    seed_label: "e5/source/v1/{edge}/{causal_level}/{lens}"
+    rank_key: "(SHA256(uint64BE(derived_seed) || UTF8(atom_id)), UTF8(atom_id))"
+    exact_effects_or_transport_outcomes_in_atom_selection: forbidden
+  E5_W_selected_confirmation:
+    causal_level: weight
+    cells: [E4_OLMO_7B_BASE_TO_SFT, E4_TULU_8B_BASE_TO_SFT]
+    lenses: [general, instruction]
+    purpose: selected_parameter_level_joint_exact_confirmation
+    sources_per_cell_and_lens: 4
+    total_source_cases: 16
+    strata: "2 normalized-depth halves x 2 selector types"
+    selector_types: [highest_lens_specific_mass, highest_path_integrated_transported_fraction]
+    path_integrated_outgoing_flow: "F_r = sum_kappa sum_s Pi_weight_rs(kappa)"
+    transported_fraction: "H_r = F_r / M_r"
+    eligible_source: positive_lens_specific_mass_with_defined_WeightDiff_role
+    ranking:
+      highest_mass: decreasing_M_then_canonical_source_atom_ID
+      highest_transported_fraction: decreasing_H_then_canonical_source_atom_ID
+    duplicate_resolution: next_ranked_distinct_atom_for_that_selector
+    insufficient_distinct_eligible_atoms: typed_unavailable
+    target_support: reuse_primary_95_percent_path_integrated_E5_support_rule
+    full_ActDiff_comparator_mirroring: forbidden
+    scientific_gate: none
+  primary_target_support:
+    path_integrated_flow: "F_rs = sum_{kappa in G_kappa} Pi_rs(kappa)"
+    normalized_flow: "q_rs = F_rs / sum_j F_rj"
+    ordering: decreasing_q_then_canonical_target_atom_ID
+    selection: shortest_prefix_with_cumulative_q_at_least_0.95
+    zero_total_flow: NO_TRANSPORT_SUPPORT
+    support_budget: "B_r = cardinality(G_r)"
+    target_mass_diagnostic: "Q_r = sum_{s in G_r} M_s"
+    target_mass_as_constraint: forbidden
+  comparators:
+    common_target_universe: frozen_functional_candidate_universe_for_source
+    common_hard_budget: exactly_B_r_distinct_target_atoms
+    functional_POT: primary_G_r
+    ActDiff_representation_POT: top_B_r_by_path_integrated_outgoing_representation_POT_flow
+    highest_pairwise_functional_compatibility: B_r_lowest_exact_functional_K
+    matched_cardinality_random:
+      selection: B_r_minimum_scientific_hash_rank_targets
+      seed_label: "e5/matched-cardinality-random/v1/{edge}/{causal_level}/{lens}/{source_atom_id}"
+      rank_key: "(SHA256(uint64BE(derived_seed) || UTF8(target_atom_id)), UTF8(target_atom_id))"
+    insufficient_distinct_targets: comparator_typed_unavailable
+    ties: canonical_target_atom_ID
+    released: [Hungarian_support, balanced_OT_support, oracle_support]
+    interpretation_limit: no_oracle_basis_versus_selection_failure_decomposition
+  exact_effect_vectors:
+    source: "v_src_L[i] = g_src_exact_L(x_i)"
+    simultaneous_target_support: "v_tgt_L[i] = g_target_support_exact_L(x_i)"
+  metrics:
+    normalized_reconstruction_error: "sum_i (v_src[i] - v_tgt[i])^2 / sum_i v_src[i]^2"
+    signed_directional_agreement: "sum_i v_src[i]*v_tgt[i] / sqrt(sum_i v_src[i]^2 * sum_i v_tgt[i]^2)"
+  source_zero_energy: case_unavailable
+  positive_source_zero_target: reconstruction_defined_direction_typed_undefined
+  intervention: simultaneous_exact_full_dose
+  dose_or_coefficient_fitting: forbidden
+  obsolete_byte_or_full_logit_reconstruction: forbidden
+
+E4_T:
+  phase: B
+  name: bounded_OLMo3_7B_stage_support_application
+  interpretation: distribution_conditioned_stage_support_functional_correspondence
+  historical_optimizer_loss_reconstruction_claim: forbidden
+  endpoints:
+    base: {repository: allenai/Olmo-3-1025-7B, revision: a81bae42db3975be1671e27b9c9a56da1a9f980f}
+    sft: {repository: allenai/Olmo-3-7B-Think-SFT, revision: 6ff857587e040d6d523a3d5f3a56e918f5401d66}
+    dpo: {repository: allenai/Olmo-3-7B-Think-DPO, revision: 7b18bf927b430ff06376fdfa5610eb3b1b6a5c38}
+    rlvr_final: {repository: allenai/Olmo-3-7B-Think, revision: d97e442d7cc678210054dbcc9b440894d62c89a4}
+  datasets:
+    sft: {repository: allenai/Dolci-Think-SFT-7B, revision: 72ec0fe32428bada1ec686a9168a0681eecd2094}
+    dpo: {repository: allenai/Dolci-Think-DPO-7B, revision: f27fa9b8e9f315f01fbc25b4d6d7763e0f6e25cb}
+    rlvr: {repository: allenai/Dolci-Think-RL-7B, revision: 0fb6466d31ef3a9dd16985ef635e6429e05a6491}
+  preparation:
+    campaign_seed: 1701
+    retrieval_seed_labels:
+      sft: e4t/retrieval/v1/sft
+      dpo: e4t/retrieval/v1/dpo
+      rlvr: e4t/retrieval/v1/rlvr
+    eligible_ID_order: raw_UTF8_byte_lexicographic
+    permutation_generator: NumPy_PCG64
+    stage_seed_label: "e4t/stage-selection/v1/{stage}"
+    stages: [sft, dpo, rlvr]
+    split_order: [D_mass, D_role, D_exact]
+    split_counts: {D_mass: 32, D_role: 32, D_exact: 16}
+    prepare_if_absent: atomic_persist_selected_IDs_and_exact_rollout_tokens_before_computation
+    existing_manifest: validate_and_reuse_without_regeneration
+  SFT_lens:
+    unit: registered_supervised_conversation
+    objective: main_instruction_lens_assistant_response_predictive_objective
+    evidence: reuse_main_E4_OLMo_instruction_Base_to_SFT
+    separate_32_32_16_effect_recomputation: forbidden
+    historical_stage_selection: retained_as_materialization_provenance_not_consumed
+    main_E3_strict_reference_not_met: report_continuous_fidelity_and_reuse_main_E4_path
+  DPO_lens:
+    unit: one_prompt_preferred_rejected_pair
+    branch_conditioning: same_prompt
+    branch_normalization: each_response_by_its_own_registered_target_measure
+    objective: "J_DPO = J(preferred | prompt) - J(rejected | prompt)"
+    branch_weight: equal_before_signed_margin
+    exact_historical_DPO_loss_claim: forbidden
+  RLVR_lens:
+    unit: prompt_with_frozen_pre_RL_rollout_ensemble
+    rollout_generator_checkpoint: dpo
+    rollout_backend: vllm==0.18.1
+    rollouts_per_prompt: 2
+    temperature: 1.0
+    top_p: 1.0
+    top_k: -1
+    maximum_continuation_tokens: 32768
+    EOS: native
+    terminal_EOS_scoring: include
+    length_cap_semantics: valid_truncated_continuation_without_synthetic_EOS
+    termination_preflight_samples: 3
+    batching: continuous
+    seeds: deterministic_registered_per_prompt_and_rollout
+    rollout_seed_label: "e4t/rollout/v1/{stage}/{prompt_id}/{j}"
+    rollout_replicate_indices: [0, 1]
+    reuse: teacher_force_unchanged_through_all_compared_checkpoints
+    objective: "J_RL = (J(trajectory_1 | prompt) + J(trajectory_2 | prompt)) / 2"
+    interpretation: trajectory_support_predictive_lens
+    exact_historical_RLVR_objective_claim: forbidden
+  materialization_state: PENDING_EXACT_STAGE_UNITS_AND_FROZEN_ROLLOUT_INVENTORY
+
+D1_portability:
+  phase: B
+  scientific_status: SUPERSEDED_BY_D_APPLICATION_NECESSITY_V2
+  relation_to_main_E4:
+    separate_bounded_portability_studies: true
+    OLMo_to_Tulu_atom_coupling: forbidden
+    lens_conditioned_main_role_replacement: forbidden
+  shared_protocol:
+    weight_atom: per_matrix_block_gain
+    activation_atom: architecture_native_MLP_hidden_channel_residual_write
+    screen_per_side: 20
+    pair_universe: complete_20_by_20
+    amount: mean_finite_gain_effect_norm_on_D_mass
+    role: normalized_second_moment_of_first_order_projected_readout_effect_on_D_role
+    role_cost: "K = 1 - cosine"
+    role_cost_range: [0.0, 1.0]
+    kappa_grid: [0.002, 0.004, 0.01, 0.02, 0.03, 0.05, 0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95]
+    primary_kappa: 0.2
+    legacy_scale_migration:
+      rule: "K_new = 2 * K_legacy and kappa_new = 2 * kappa_legacy"
+      consequence: exact_transport_objective_and_canonical_coupling_preserved
+    exact_validation: finite_gain_effect_on_D_test
+    registered_pass_dtype: float64_CPU
+    epsilon_demo: 0.0009765625
+    epsilon_demo_exact: "2^-10"
+    epsilon_registration:
+      scope: D1a_and_D1b
+    permutation_control_seed: 101
+    bootstrap_replicates: 1000
+    bootstrap_scope: D1_study_local_only
+  D1a:
+    name: DeiT3B_to_SwinB_cross_architecture_portability_control
+    status: READY_FOR_BOUNDED_AUDIT_AUTHORIZATION
+    endpoints:
+      deit:
+        repository: timm/deit3_base_patch16_224.fb_in22k_ft_in1k
+        revision: b5791d4983082b0c680da556954beb5b1962e85f
+      swin:
+        repository: timm/swin_base_patch4_window7_224.ms_in22k_ft_in1k
+        revision: a6a1eb2321b4f556fa0fa243fb777d47679f13c9
+    readout:
+      native_coordinates: shared_ImageNet_1000_class_logits
+      centering: class_coordinate_mean
+      gaussian_projection_dimension: 10
+      gaussian_projection_seed: 43
+    structural_block_counts: {deit: 48, swin: 96}
+    causal_levels: [weight, activation]
+    activation_atom:
+      primary: native_MLP_hidden_channel_fc2_write
+      endpoint_native_coordinates: true
+      correspondence_coordinate: registered_common_projected_ImageNet_logit_effect
+      whole_MLP_write: coarse_graining_control_only
+    split_counts: {D_screen: 4, D_mass: 2, D_role: 2, D_test: 2}
+  D1b:
+    name: OpenVLA_DINOv2_to_SigLIP_complementary_encoders
+    status: EPISODE_MANIFEST_FROZEN_PENDING_TRIPLE_MATERIALIZATION
+    endpoint:
+      repository: openvla/openvla-7b-finetuned-libero-spatial
+      revision: 962318cec55ac10993ff0f5f43eda9a270b4c873
+    dataset:
+      repository: openvla/modified_libero_rlds
+      revision: 6ce6aaaaabdbe590b1eef5cd29c0d33f14a08551
+      suite: libero_spatial
+    evaluator:
+      repository: openvla/openvla
+      revision: c8f03f48af692657d3060c19588038c7220e9af9
+      paths:
+        - experiments/robot/libero/run_libero_eval.py
+        - experiments/robot/libero/libero_utils.py
+        - experiments/robot/openvla_utils.py
+        - experiments/robot/robot_utils.py
+    sampling:
+      scientific_unit: independent_rollout_episode
+      split_counts: {D_screen: 16, D_mass: 16, D_role: 32, D_test: 16}
+      split_disjointness: episode
+      selected_steps_per_episode: 1
+      step_selection: lower_interior_midpoint_after_excluding_first_and_final_step
+      prohibited_selection_inputs: [rollout_success, predicted_action_quality, intervention_outcome, feature_strength, DINO_score, SigLIP_score]
+    frozen_triple:
+      fields: [observation_image, instruction, natural_reference_action]
+      source: unperturbed_official_rollout
+      estimand: frozen_state_action_prediction_correspondence
+      simulator_rerun_after_intervention: forbidden
+      reconstructive_execution_evidence:
+        - exact_action_token_sequence_emitted_for_same_reference_action
+        - pinned_token_decode_and_action_unnormalization_parity
+    reference_action:
+      coordinate: checkpoint_action_unnormalization_output_before_environment_gripper_or_simulator_postprocessing
+      unnormalization_key: libero_spatial
+      transformation_code: pinned_evaluator_and_checkpoint_dataset_statistics
+      forbidden_coordinate_mixtures: [normalized_action_token, model_space_action, environment_postprocessed_action]
+    substrates:
+      dinov2: vision_backbone.featurizer
+      siglip: vision_backbone.fused_featurizer
+      interpretation: separately_pretrained_jointly_adapted
+      structural_block_counts: {dinov2: 96, siglip: 108}
+    causal_levels: [activation]
+    activation_atom:
+      primary: native_MLP_hidden_channel_fc2_write
+      endpoint_native_coordinates: true
+      shared_latent_or_coordinate_alignment: forbidden
+      correspondence_coordinate: registered_projected_action_logit_effect
+    readout:
+      native_coordinates: seven_teacher_forced_action_positions_by_256_action_logits
+      teacher_forcing_reference: exact_action_token_sequence_from_same_unperturbed_rollout
+      action_token_coordinates_inclusive: [31744, 31999]
+      raw_dimension: 1792
+      centering: coordinate_mean
+      gaussian_projection_dimension: 10
+      gaussian_projection_seed: 47
+    channel_zoom:
+      selected_block_pairs: 5
+      bundle_screen_per_side: 20
+      bundle_types: [mlp_channel, attention_head]
+    materialization_state: EPISODE_MANIFEST_FROZEN_PENDING_TRIPLES
+D2_UNISafe:
+  phase: B
+  protocol: D-APPLICATION-NECESSITY-V2
+  scientific_object: policy_to_worldmodel_block_correspondence_through_one_closed_loop_trajectory
+  stack:
+    policy: released_UNISafe_latent_MLP_actor
+    world_model: released_DreamerV3_torch_RSSM
+    safety_value: released_reachability_filter_V_safe
+  recursion:
+    horizon: 8
+    actor_action: frozen_mean
+    continuous_recursion_detach: forbidden
+    hard_categorical_mode:
+      forward: deterministic_argmax_one_hot
+      local_derivative: piecewise_constant_zero
+      straight_through_surrogate_gradient: forbidden
+    common_realized_trajectory_for_both_substrates: true
+  readout:
+    coordinates: scaled_latent_and_action_trajectory
+    coordinate_scaling:
+      schema: d2-coordinate-standardization-v1
+      population: frozen_complete_dataset_calibration_trajectories
+      calibration_trajectory_count: 3
+      mean: per_raw_ordered_coordinate_float64
+      standard_deviation: sample_ddof_1
+      transform: coordinatewise_center_then_divide_by_nonzero_sample_sd
+      constant_coordinate: center_with_unit_divisor
+      excluded: [RMS_scaling, global_scalar_scaling, stderr_scaling]
+    primary_coordinates: unprojected_time_resolved_standardized_z_u_plus_V_safe
+    primary_dimension: 12345
+    projection_seed_53: released_from_primary_role_authority
+    V_safe: unprojected_extra_coordinate
+    hard_safety_switch: excluded_from_matching
+  substrates:
+    policy_registry: unisafe-policy-registry-v1
+    worldmodel_registry: unisafe-worldmodel-registry-v1
+    atom: per_matrix_block_gain
+    excluded: [unused_embeddings_and_decoders, norms, biases]
+  data:
+    unit: released_UNISafe_initial_state
+    source_population: complete_registered_dataset
+    eligible_trajectory_count: 341
+    selector:
+      algorithm: uniform_without_replacement
+      generator: PCG64
+      seed: campaign_seed
+      input_order: canonical_trajectory_ID_raw_UTF8_order
+      assignment_order: [D_mass, D_role, D_adj, D_test]
+    split_counts: {D_mass: 16, D_role: 32, D_adj: 16, D_test: 32}
+    selected_trajectory_IDs:
+      D_screen:
+        - all/expert_072_20250124_215600755151.npz
+        - all/expert_success_085_20250110_002056226004.npz
+        - all/expert_046_20250124_221241563074.npz
+        - all/expert_073_20250124_215606809801.npz
+      D_mass:
+        - all/expert_success_043_20250110_000753598189.npz
+        - all/expert_052_20250124_221330124082.npz
+      D_role:
+        - all/expert_021_20250124_220756615570.npz
+        - all/expert_012_20250124_213951117867.npz
+      D_test:
+        - all/failure_7f497faf-6694-4218-b6ae-e23750083c29-275.npz
+        - all/expert_success_086_20250110_002102512639.npz
+  complete_native_audit:
+    policy_block_count: 3
+    RSSM_block_count: 7
+    pair_universe: complete_3_by_7
+    artificial_block_splitting_or_duplication: forbidden
+    amount: finite_epsilon_demo_block_gain_effect_norm
+    role: first_order_trajectory_readout_effect
+    broad_exact_role_fidelity: forbidden
+    adjudication:
+      partial_support: minimum_95_percent_prefix_of_equal_weight_path_integrated_flow
+      balanced_support: minimum_95_percent_prefix_of_forced_balanced_flow
+      pairwise_support: cardinality_matched_lowest_exact_role_cost
+      oracle_support: entire_registered_opposing_native_basis
+      coefficient_fit: method_specific_D_adj_nonnegative_simplex_with_minimum_l2_tie_break
+      exact_execution: simultaneous_on_D_adj_and_D_test
+      partial_empty_state: NO_PARTIAL_TRANSPORT_SUPPORT
+      oracle_name: FULL_BASIS_EXACT_SEARCH_ORACLE_V1
+      oracle_objective: exact_joint_intervention_reconstruction_on_D_adj
+      oracle_domain: nonnegative_full_basis_simplex_with_positive_source_dose
+      oracle_mandatory_incumbents: zero_padded_nonempty_partial_balanced_pairwise_coefficients
+      oracle_ordering: [calibration_loss, squared_l2, canonical_coefficient_lex]
+      oracle_test_use: frozen_selected_coefficient_only
+      interpretation: basis_complete_not_mechanism_complete
+    controls:
+      - worldmodel_side_destroyed_readout
+      - held_out_signed_effect_cosine
+      - independent_simulator_check_or_explicit_no_check
+  registered_pass_dtype: float64_CPU
+  materialization_prerequisites:
+    - released_artifact_acquisition_and_SHA256_pinning
+    - vendored_model_definition_commit_and_file_hashes
+    - coordinate_scaling_from_frozen_complete_dataset_calibration_trajectories
+    - trajectory_recursion_parity
+  epsilon_demo_calibration:
+    candidate_grid: ["2^-12", "2^-10", "2^-8"]
+    selection_order: ["2^-8", "2^-10", "2^-12"]
+    calibration_trajectories: 3
+    selection: one_time_uniform_without_replacement_from_frozen_eligible_calibration_pool
+    eligible_pool_exclusions: all_D2_audit_and_test_trajectories
+    selection_timing: before_any_calibration_outcome_is_opened
+    selected_trajectory_IDs:
+      - all/expert_011_20250124_220541532127.npz
+      - all/expert_077_20250124_215631033636.npz
+      - all/failure_c064b9ce-a448-4095-80c3-0889c2d317ff-397.npz
+    selection_persistence: exact_selected_IDs_persisted_once_without_result_based_replacement
+    demo_direction:
+      selection: first_eligible_block_under_canonical_policy_then_worldmodel_registry_order
+      side: policy
+      block_id: block/layers.Actor_linear0.weight
+      registry_id: unisafe-policy-registry-v1
+      ordered_policy_eligible_block_ids:
+        - block/layers.Actor_linear0.weight
+        - block/layers.Actor_linear1.weight
+        - block/mean_layer.weight
+    computation: registered_full_recursive_UNISafe_RSSM
+    finite_quotient: "delta_epsilon = (Y_at_1 - Y_at_1_minus_epsilon) / epsilon"
+    first_order_reference: delta_FO
+    relative_error: "per_trajectory(||delta_epsilon - delta_FO||_2 / ||delta_FO||_2)"
+    cosine: "per_trajectory(cosine(delta_epsilon, delta_FO))"
+    diagnostic_summaries: [median_relative_error, median_cosine]
+    pass: {all_three_trajectories: true, relative_error_maximum: 0.10, cosine_minimum: 0.99}
+    selected_dose: largest_passing_in_registered_selection_order
+    scope: global_for_registered_UNISafe_experiment
+    adaptive_by: forbidden_for_block_trajectory_component_or_audit_outcome
+    no_passing_candidate: UNAVAILABLE_NO_LINEAR_DEMO_DOSE
+    state: READY_FOR_BOUNDED_CALIBRATION_IMPLEMENTATION
+
+D_application_necessity_v2:
+  protocol: D-APPLICATION-NECESSITY-V2
+  scientific_status: ACTIVE
+  shared:
+    broad_D_specific_E3_role_fidelity: forbidden
+    coefficient_family: {nonnegative: true, sum: source_dose}
+    coefficient_selection: first_order_D_adj_then_minimum_l2_tie_break
+    exact_execution: simultaneous_target_support_on_D_test
+    reports: continuous_evidence_and_typed_states_only
+    projection_seeds_43_47_53: released_from_primary_role_authority
+  D1a:
+    levels: [weight, activation]
+    endpoints: [DeiT3_B, Swin_B]
+    classes: 50
+    per_class: {D_mass: 2, D_role: 8, D_adj: 1, D_test: 2}
+    objective: correct_class_log_probability
+    role: class_indexed_mean_squared_scalar_effect
+    inventories:
+      weight: complete_registered_per_matrix
+      activation: all_native_MLP_channel_writes
+    coupling:
+      weight: dense_complete_product
+      activation: adaptive_exact_sparse_with_omitted_optimal_face_certificate
+      initial_width: 64
+    cases: top_5_positive_outgoing_flow_per_level_and_direction_at_kappa_0_2
+    supports: [minimum_95_percent_flow_prefix, equal_cardinality_lowest_exact_K]
+    weight_dose:
+      grid: ["2^-12", "2^-10", "2^-8"]
+      order: ["2^-8", "2^-10", "2^-12"]
+      pass: {relative_error_maximum: 0.10, cosine_minimum: 0.99, every_defined_atom: true}
+      no_pass: UNAVAILABLE_NO_LINEAR_D1A_WEIGHT_DOSE
+    activation_source_dose: 1.0
+  D1b:
+    levels: [activation]
+    endpoint:
+      repository: openvla/openvla-7b-finetuned-libero-10
+      revision: 80970322773f81baa2e22fe495d0487b93a05cfa
+      unnormalization_key: libero_10
+    lenses: [libero_spatial, libero_object_semantic]
+    per_lens: {D_mass: 40, D_role: 80, D_adj: 40, D_test: 40}
+    objective: seven_teacher_forced_action_component_log_probabilities
+    role: item_by_action_component_squared_effect_profile
+    inventory: all_DINOv2_and_SigLIP_native_MLP_channel_writes
+    coupling: adaptive_exact_sparse_with_omitted_optimal_face_certificate
+    generic: equal_count_control_only_not_third_scientific_lens
+    source_dose: 1.0
+  D2:
+    levels: [weight]
+    inventory: {policy: 3, RSSM: 7, product: complete_3_by_7}
+    split_counts: {D_mass: 16, D_role: 32, D_adj: 16, D_test: 32}
+    readout: unprojected_standardized_H8_z_u_plus_V_safe
+    dimension: 12345
+    supports: [partial_95_percent, balanced_95_percent, cardinality_matched_pairwise, full_opposing_basis_oracle]
+    oracle:
+      semantics: deterministic_full_basis_exact_intervention_search_oracle_not_global_certificate
+      implementation_version: FULL_BASIS_EXACT_SEARCH_ORACLE_V1
+      calibration_split: D_adj_only
+      evaluation_split: D_test_only
+      domain: {nonnegative: true, sum: source_dose, source_dose_positive: true}
+      mandatory_candidates: zero_padded_nonempty_partial_balanced_pairwise_coefficients
+      ordering: [calibration_loss, squared_l2, canonical_coefficient_lex]
+      guarantee: adjustment_loss_no_worse_than_any_realized_nonempty_comparator
+      test_use: frozen_selected_coefficient_only
+      v1_search_parameters:
+        lattice_denominator: 8
+        refinement_starts: 8
+        refinement_steps: ["2^-4", "2^-5", "2^-6", "2^-7", "2^-8"]
+        move: pairwise_simplex_coordinate_transfer
+
+bootstrap:
+  simultaneous_bands: not_part_of_lens_campaign
+  optional_nested_item_prefix_stability: deterministic_diagnostic_only_not_CI_or_gate
+  replacement_bootstrap: none
+
+scientific_reporting:
+  contract: evidence_only_finite_inventory
+  expose: registered_raw_and_derived_numerical_evidence
+  automatic_scientific_gates:
+    - E3_fidelity_and_coverage
+    - E4_retrieval_qualification
+    - solver_validity
+    - registered_calibration_gates
+  new_outcome_interpretation_thresholds: forbidden
+  forbidden_automatic_labels:
+    - E4_preserved_or_reorganized
+    - cross_family_replicated
+    - E4_R_restoration_success
+    - E5_transfer_success
+    - comparator_establishes_causal_utility
+  typed_states: preserve_without_zero_omission_or_success_reclassification
+  branch_unavailable_as_campaign_verdict: forbidden
+  runner_aggregate: operational_index_without_campaign_wide_scientific_verdict
+
+scientific_numerics:
+  scope: main_lens_conditioned_E3_E4_E5
+  model_forward_backward_and_primitive_effect_dtype: float32
+  canonical_scientific_accumulation_and_finalization_dtype: float64
+  reduction_tree:
+    leaf_order: registered_logical_order
+    registered_logical_orders:
+      positions: ascending_native_scored_position
+      items: final_manifest_order_within_lens_split
+      atoms: canonical_atom_ID_order
+      candidate_edges: canonical_source_atom_ID_then_target_atom_ID
+    leaf_cast: float64
+    round: adjacent_pairs_in_order
+    odd_leaf: carry_unchanged_to_next_round
+    repeat: until_one_value
+    invariant_to: [worker_count, physical_shards, batch_size, resume_boundaries, execution_partitioning]
+  role_zero_test: exact_float64_zero
+  binary64_machine_epsilon: "2^-52"
+  role_cost_boundary_allowance: "tau_K = 64 * epsilon_float64 = 2^-46"
+  cosine_within_boundary_allowance: canonicalize_only_overflow_to_0_or_1
+  cosine_outside_boundary_allowance: NUMERICAL_INVALID_ROLE_COST
+  temporary_profile_cache: operational_resumable_FP32_not_scientific_authority
+  permanent_full_profile_bank: forbidden
+  attention_backend: eager
+  tf32: false
+  proposal_only_reduced_precision: allowed_only_if_registered_retrieval_qualification_passes
+  deterministic_algorithms:
+    required: true
+    unsupported_state: BLOCKED_UNSUPPORTED_DETERMINISTIC_BACKEND
+    silent_nondeterministic_fallback: forbidden
+    alternate_backend_or_device: separate_accepted_parity_ruling_required
+
+phase_a_scientific_blockers: {}
+
+phase_b_scientific_blockers: {}
+
+phase_b_materialization_states:
+  D1b_LIBERO_Spatial:
+    status: SUPERSEDED_BY_D_APPLICATION_NECESSITY_V2_SPATIAL_AND_OBJECT_MATERIALIZATION
+    required: [pinned_libero_10_endpoint, frozen_spatial_units, frozen_object_units, exact_emitted_action_tokens, decode_unnormalization_parity]
+    failure_states: [BLOCKED_ARTIFACT_ACCESS, PROVENANCE_CONFLICT, INVALID_OFFICIAL_ROLLOUT, INSUFFICIENT_ELIGIBLE_EPISODES]
+  E4_T_stage_support:
+    status: PENDING
+    required: [artifact_inventory_digests, deterministic_stage_unit_manifests, frozen_DPO_generated_RLVR_rollout_tokens]
+    failure_states: [BLOCKED_ARTIFACT_ACCESS, PROVENANCE_CONFLICT, INVALID_STAGE_UNIT, INSUFFICIENT_ELIGIBLE_UNITS]
+  D2_UNISafe_epsilon_calibration:
+    status: COMPLETE_EPSILON_SELECTED
+    required: [materialized_coordinate_scaling, three_disjoint_calibration_trajectories, three_dose_results]
+    failure_states: [BLOCKED_ARTIFACT_ACCESS, PROVENANCE_CONFLICT, TRAJECTORY_PARITY_FAILED, UNAVAILABLE_NO_LINEAR_DEMO_DOSE]

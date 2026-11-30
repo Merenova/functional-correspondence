@@ -1,0 +1,17 @@
+# internal records of the release preparation
+_provenance/
+# experiment outputs and inputs written or read at run time
+results/
+artifacts/
+.cache/
+data/
+# inputs/: only the item ID lists are part of the repository; run/prepare.sh writes the item files, and the
+# other inputs listed in the README are not distributed
+inputs/*
+!inputs/item_ids/
+paper_reproduce/data/
+paper_reproduce/figures/out/
+# tooling
+__pycache__/
+*.pyc
+.ruff_cache/

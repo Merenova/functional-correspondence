@@ -1,0 +1,20 @@
+# Versions the paper's experiments ran with (Python 3.12, CUDA GPUs).
+torch==2.10.0
+transformers==4.57.6
+huggingface-hub==0.36.0
+timm==0.9.16
+numpy==2.4.6
+scipy==1.18.0
+pyarrow==19.0.1
+pandas==3.0.5
+safetensors==0.7.0
+PyYAML==6.0.2
+matplotlib==3.10.8
+pillow==12.0.0
+numba==0.66.0
+osqp==1.1.3
+zstandard==0.25.0
+# POT from git: the sparse exact LP (ot.lp.emd_wrap.emd_c_sparse) is not in a PyPI release.
+POT @ git+https://github.com/PythonOT/POT.git@9439b8a0f5a7fc0dd5bd02d8356370855b4c225a
+# cuPDLPx 0.3.0 (GPU LP solver) was built from source at revision
+# 66e0a0e3367a656f740c573c6d81222268223eb7; install it separately.

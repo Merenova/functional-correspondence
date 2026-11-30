@@ -1,0 +1,402 @@
+mode: production
+experiments:
+- E4
+cache:
+  root: cache/production
+  reuse: compatible
+  require_hits: []
+  refresh: []
+endpoints:
+  base:
+    kind: huggingface
+    checkpoint: Qwen/Qwen3-0.6B-Base
+    revision: da87bfb608c14b7cf20ba1ce41287e8de496c0cd
+    dtype: float64
+  derivative:
+    kind: huggingface
+    checkpoint: Qwen/Qwen3-0.6B
+    revision: c1899de289a04d12100db370d81485cdf75e47ca
+    dtype: float64
+dataset:
+  resampling_group_column: resampling_group
+interface:
+  output: demeaned_logits
+  projection:
+    # Real seeded projection over the Qwen3 checkpoints' actual logits width
+    # (lm_head.out_features = 151936), recomputed for this milestone --
+    # DemeanedLogitProjection.seeded(vocab_size=151936, dimension=3, seed=41,
+    # scaling=1.0).checksum. The prior value here was the fixture-scale
+    # (vocab_size=7) digest and cannot validate against a real endpoint.
+    kind: seeded
+    centering: vocabulary_mean
+    dimension: 3
+    seed: 41
+    scaling: 1.0
+  # Real registered-parameter-registry checksum for the M1 real substrate
+  # (see `substrate:` below): both Qwen3-0.6B-Base and Qwen3-0.6B share this
+  # value because ParameterRegistry.checksum depends only on parameter
+  # names/shapes/dtypes, which are identical across the pair -- computed via
+  # HFTorchEndpoint.from_pretrained(..., parameter_names=("model.layers.0.self_attn.o_proj.weight",)).parameter_registry.checksum
+  parameter_registry: qwen3-0.6b-real-row-substrate-l0-o-proj-registry-v1
+substrate:
+  # Real M1 substrate: layer 0's attention output projection matrix only. A
+  # real transformer's full parameter set is far too large for this
+  # atomizer's per-atom dense-vector representation (every atom materializes
+  # one length-registry.total_size vector), so this milestone deliberately
+  # atomizes one small, real weight matrix (1024 rows) rather than the whole
+  # checkpoint. Registered in pipeline/atomization/handlers.py's
+  # _REGISTERED_SUBSTRATES / _REAL_SUBSTRATE_PARAMETERS.
+  identifier: qwen3-0.6b-real-row-substrate-l0-o-proj-v1
+  # OPAQUE preregistration token, not a digest of any artifact: it names this
+  # substrate selection and participates in identity, but nothing can (or
+  # should) recompute it. Do not read it as evidence of a hashed input.
+  depth: 1
+  layers:
+  - 0
+atomization:
+  enabled:
+  - row
+  vpd:
+    rank: 2
+    optimizer_steps: 8
+    learning_rate: 0.01
+    convergence_loss_threshold: 0.5
+    reconstruction_tolerance: 1.0e-06
+    functional_reconstruction_atol: 0.01
+    functional_reconstruction_rtol: 0.01
+    # INERT PLACEHOLDERS -- not provenance of any performed VPD fit. VPD is not
+    # enabled this milestone (atomization.enabled: [row]). These six entries
+    # exist solely to satisfy the pre-existing complete_vpd_run_grid validator,
+    # which requires full seed x endpoint coverage regardless of atomization.
+    # They must be replaced with real fit provenance before any VPD cell is
+    # registered.
+    runs:
+    - endpoint: base
+      seed: 11
+    - endpoint: base
+      seed: 23
+    - endpoint: base
+      seed: 37
+    - endpoint: derivative
+      seed: 11
+    - endpoint: derivative
+      seed: 23
+    - endpoint: derivative
+      seed: 37
+  channel_head:
+    bundle_registry: fixture-channel-head-v1
+    include_residual: true
+  row:
+    include_residual: true
+amount:
+  cells:
+  - atomizer: row
+    methods:
+    - uniform
+    - first_order
+  finite_scale: 1.0
+  zero_tolerance: 1.0e-12
+role:
+  primary_moment: second
+  e2_ablation_moments:
+  - first
+  kernel_epsilon: 1.0e-12
+  controls:
+  - constant_gain
+  - sign_reversal
+  - relocation
+  - reparameterization
+  - role_permutation
+  - output_mismatch
+kappa:
+  values:
+  - 0.001
+  - 0.002
+  - 0.005
+  - 0.01
+  - 0.015
+  - 0.025
+  - 0.05
+  - 0.075
+  - 0.1
+  - 0.125
+  - 0.15
+  - 0.175
+  - 0.2
+  - 0.225
+  - 0.25
+  - 0.275
+  - 0.3
+  - 0.325
+  - 0.35
+  - 0.375
+  - 0.4
+  - 0.425
+  - 0.45
+  - 0.475
+  monotonicity_tolerance: 1.0e-08
+candidates:
+  kind: retrieval
+  neighbors: 8
+  exact_prefilter: true
+  chunk_size: 32
+  dense_max_pairs: 4096
+  retrieval_method: bidirectional_exact_knn
+  retrieval_seed: 307
+  algorithm_version: 1
+solver:
+  primary_tolerance: 1.0e-08
+  optimal_face_tolerance: 1.0e-07
+  canonical_tolerance: 1.0e-09
+  osqp_certificate_tolerance: 1.0e-08
+  max_iterations: 20000
+  highs_method: highs-ds
+  highs_presolve: true
+  highs_face_certification_tolerance: 1.0e-10
+  osqp_adaptive_rho: true
+  osqp_adaptive_rho_interval: 25
+  osqp_adaptive_rho_tolerance: 5.0
+  osqp_polishing: true
+  osqp_scaling: 10
+  osqp_rho: 0.1
+  osqp_sigma: 1.0e-06
+  osqp_alpha: 1.6
+  osqp_fallback_scaling: 0
+  osqp_fallback_rho: 0.001
+  osqp_check_termination_interval: 25
+  # 100 is the shipped default.  This drives three of the five OSQP
+  # continuation blocks, each built with check_interval == max_iterations, so
+  # at 10000 the independent certificate was consulted once per ~10.8 min
+  # round and no round could exit early.  At 100 the same 100-round loop
+  # spends ~6.5 s per round and tests the certificate 100x more often.
+  # Restored to 10000 on 2026-09-09.  Unlike osqp_diagnostic_iterations this
+  # value is NOT read by the active-set repair kernel; it only sizes the three
+  # certification OSQP blocks.  At 100 the total certification budget is
+  # 100 rounds x 100 = 10,000 iterations, which measurably fails to certify
+  # (observed primal=5.58 on tulu/instruction/activation at kappa=0.1).
+  osqp_certification_iterations: 10000
+  # 100 is the shipped default.  At 10000 the OSQP continuation blocks set
+  # check_interval == max_iterations (one termination test per 10.8 min round)
+  # and the active-set repair kernel ran 10000 LSMR iterations, which made
+  # the candidate WORSE: normr flat to 0.1% while conda rose an order of
+  # magnitude and negatives accumulated (2 of 4 measured cells failed).
+  # At 100 all 4 measured cells certify at the unchanged 1e-8 in under 5 s.
+  osqp_diagnostic_iterations: 10000
+  # LSMR budget for the active-set repair kernel, decoupled from the OSQP
+  # diagnostic blocks: 100 certifies 4/4 measured cells in under 5 s, while
+  # 10000 degrades the candidate and fails 2 of them.
+  active_set_repair_iterations: 100
+  osqp_primal_infeasibility_tolerance: 1.0e-10
+  osqp_dual_infeasibility_tolerance: 1.0e-10
+  canonical_mantissa_bits: 32
+  algorithm_version: 2
+selection:
+  k_exact: 4
+  endpoint_sampling_seed: 211
+  row_strata:
+  - endpoint
+  - projection_family
+  - depth_tercile
+  flow_group_mass: 0.95
+  joint_percentile_indices:
+  - 0.25
+  - 0.5
+  - 0.75
+e1:
+  relations:
+  - identity
+  - split
+  - merge
+  - deletion
+  - addition
+  methods:
+  - pairwise
+  - hungarian
+  - balanced_ot
+  - partial_ot
+  construction_seed: 1701
+  construction_algorithm_version: 1
+  topology_threshold: 0.2
+  topology_sensitivity:
+  - 0.05
+  - 0.1
+  - 0.2
+  - 0.3
+  - 0.4
+  pairwise_thresholds:
+  - 0.05
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  hungarian_rejection_costs:
+  - 0.05
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  partial_kappas:
+  - 0.05
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+e2:
+  relations:
+  - identity
+  - split
+  - merge
+  - deletion
+  - addition
+  amount_cells:
+  - vpd.native
+  - row.uniform
+  role_moments:
+  - second
+  - first
+  controls:
+  - capacity_invariance
+  - capacity_refinement
+  - first_moment
+  - constant_gain
+  - sign_reversal
+  - relocation
+  - reparameterization
+  - role_permutation
+  - output_mismatch
+  - candidate
+  - seed
+  - solver
+  edit_seed: 2903
+  edit_algorithm_version: 1
+  audit_item_count: 6
+  logit_vocab_size: 7
+  functional_tolerance: 1.0e-12
+  parameter_tolerance: 1.0e-12
+  straddle_tolerance: 0.2
+e3:
+  metrics:
+  - mae
+  - rank
+  - bin
+  - recall
+  high_flow_secondary: true
+e4:
+  vpd_availability: deferred
+  substrates:
+    full:
+      identifier: fixture-full-substrate
+      depth: 3
+      layers:
+      - 0
+      - 1
+      - 2
+    matched:
+      identifier: fixture-matched-projection-substrate
+      depth: 3
+      layers:
+      - 0
+      - 1
+      - 2
+    local:
+      # This is the scope E4's real row.uniform.local cell actually runs
+      # under (_scope_shared_config replaces the top-level `substrate:` with
+      # this one for scope="local"), so it must be the same real substrate --
+      # see the top-level `substrate:` comment above.
+      identifier: qwen3-0.6b-real-row-substrate-l0-o-proj-v1
+      depth: 1
+      layers:
+      - 0
+  headline_cells:
+  - vpd.native.full
+  matched_cells:
+  - vpd.native.matched
+  local_cells:
+  - vpd.native.local
+  - vpd.finite.local
+  - vpd.uniform.local
+  - row.uniform.local
+  - row.first_order.local
+  controls:
+  - same_checkpoint
+  - destroyed_compatibility
+  - amount
+  - role
+  - graph
+  - solver
+  - shuffle
+  - polarity
+  - seed
+  attributes:
+  - relocation
+  - effective_partners
+  - unmatched_capacity
+  - gain
+  - deployment
+  - polarity
+  - joint_nonadditivity
+counts:
+  decomposition_seeds:
+  - 11
+  - 23
+  - 37
+  bootstrap_replicates: 1000
+  e1_tuning_per_relation: 20
+  e1_evaluation_per_relation: 20
+  e2_edit_instances: 3
+  e2_controlled_depth: 9
+splits:
+  # D_atom stays empty: geometric (row) atomization needs no atom-fitting dataset.
+  atom: []
+  mass:
+  - mass-0
+  - mass-1
+  role:
+  - role-0
+  - role-1
+  test:
+  - test-0
+  - test-1
+same_checkpoint:
+  seed: 101
+  left_item_ids:
+  - role-0
+  - test-0
+  right_item_ids:
+  - role-1
+  - test-1
+  left_mass_item_ids:
+  - mass-0
+  right_mass_item_ids:
+  - mass-1
+  resampling_groups:
+  - - role-0
+    - test-0
+  - - role-1
+    - test-1
+bootstrap:
+  shard_size: 8
+  seed: 307
+retry:
+  max_attempts: 3
+  lease_seconds: 30.0
+  stale_after_seconds: 90.0
+budget:
+  model_batch_size: 2
+  atom_chunk_size: 8
+  pair_chunk_size: 16
+resources:
+  cpu_workers: 8
+  model_workers: 1
+  vpd_workers: 1
+  bootstrap_workers: 16
+report:
+  output_root: reports/production
+  formats:
+  - csv
+  - json
+  - parquet
+  - pdf
+  - png
+  figure_dpi: 100
+  reportable: true

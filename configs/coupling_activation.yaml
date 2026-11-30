@@ -1,0 +1,131 @@
+experiment_id: l1_tv_unified_dfunc_v1
+status: EXECUTION_AUTHORIZED_PREREQUISITES_PENDING
+execution_authorized: true
+geometry:
+  id: l1-signsplit-tv-unified-dfunc/v1
+  amount: mean_item_sum_readout_abs_effect
+  role: linear_positive_block_then_negative_block_l1_normalized
+  cost: total_variation
+  zero_atom_role: TYPED_UNDEFINED
+  zero_endpoint: ZERO_ENDPOINT_FUNCTIONAL_MASS
+  reduction: adjacent_leaf_float64
+e2:
+  functional_axis: ordered_mass32_then_role32
+  item_count: 64
+  unsigned_ablation: absolute_l1_tv
+e3:
+  functional_axis: existing_exact128
+  execution: REDUCTION_ONLY
+e4:
+  functional_axis: ordered_mass256_then_role512
+  item_count: 768
+  kappa_grid: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  edge_rule: strict_cost_less_than_kappa
+  cost_universe: COMPLETE_CARTESIAN
+  solver: cupdlpx
+  certificate:
+    policy_id: user-global-LP-gap-only/scale-aware-1e-5/v1
+    scaled_global_lp_gap_tolerance: 1.0e-5
+    exact_primal_feasibility: REQUIRED
+    complete_exact_tv_coverage: REQUIRED
+  execution_limits:
+    cupdlpx_call_seconds: 600
+    cupdlpx_working_tolerance: 1.0e-10
+    maximum_outer_rounds: 12
+    cell_wall_seconds: 72000
+    exhaustion_state: UNCERTIFIED_RESUMABLE
+  kappa_warm_start:
+    direction: FORWARD_ONLY
+    initial_cold_kappa: 0.1
+    donor: NEAREST_CERTIFIED_LOWER_KAPPA
+    maximum_delta_kappa: 0.3
+    reseed_running_cell: false
+    transferred_state: PRIMAL_WORKING_GRAPH_AND_SHIFTED_GLOBAL_DUAL
+    independent_target_certificate: REQUIRED
+  representative: PIN_FIRST_FEASIBLE_GLOBALLY_CERTIFIED_PRIMAL
+  uniqueness_claim: NONE
+  coupling_claim_scope: CONDITIONAL_ON_PINNED_CERTIFIED_PRIMAL
+  representative_independent_outputs: [N0_role_incompatible, N1_role_incompatible]
+  exact_tv_benchmark_gate:
+    functional: representative_largest_weightdiff_cell
+    representation: densest_actdiff_representation_cell
+    state: PENDING_GO_NO_GO
+barycenter:
+  required_kappas: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  weights: [0.0625, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.125, 0.0625]
+  incomplete_path: UNAVAILABLE_NO_RENORMALIZATION
+fractional_weightdiff_qualification:
+  state: QUALIFIED
+  doses: [0.0, 0.25, 0.5, 0.75, 1.0]
+  operator_classes: [q_proj, k_proj, v_proj, gate_proj, up_proj, o_proj, down_proj]
+  ordinary_exact_effect: REQUIRED
+  composite_activation_restoration: REQUIRED
+  cache_resume_validation: REQUIRED
+e4r:
+  cells: [OLMo/general, OLMo/instruction, Tulu/general, Tulu/instruction]
+  packets_per_cell: 8
+  source_packet_selection:
+    state: RESELECT_PRE_OUTCOME_UNDER_NEW_L1_TV_GEOMETRY
+    universe: new_L1_base_WeightDiff_role_defined_and_positive_M_base
+    role: normalized_signed_L1
+    distance: exact_total_variation
+    first_center: minimum_TV_to_arithmetic_mean_role_canonical_atom_id_byte_tie_break
+    remaining_centers: maximize_minimum_TV_canonical_atom_id_byte_tie_break
+    sector_assignment: nearest_center_TV_canonical_center_atom_id_byte_tie_break
+    source_prefix: decreasing_new_M_base_canonical_atom_id_byte_tie_break_to_0.10_min_sector_mass
+    old_two_cell_packets: SUPERSEDED_IMMUTABLE_PROVENANCE
+  structural_metric: normalized_realization_energy_tv
+  statistic: mean_off_diagonal_minus_mean_diagonal
+  permutation_null: EXACT_8_FACTORIAL_PR_LABELS
+  magnitude: total_PR_energy_over_total_RP_energy
+  coverage: unmatched_RP_energy_over_source_realization_energy
+  restoration: BLOCKED_PENDING_FRESH_DISJOINT_AUTHORITY
+e5:
+  actdiff_singletons: 16
+  weightdiff_singletons: 16
+  grouped_cases: false
+  budget: transported_functional_mass
+  execution: fractional_source_and_target_doses
+  primary_metric: role_tv
+  diagnostics: [relative_l1_error, l1_gain_ratio, historical_l2_error]
+  methods:
+    actdiff: [functional, representation_ranking, frozen_random]
+    weightdiff: [functional, parameter_change_ranking, frozen_random]
+applications:
+  d1a:
+    functional_images_per_class: 28
+    adjustment_images_per_class: 4
+    test_images_per_class: 8
+    state: READY_ADOPTED_EXISTING_V2_PRIMITIVES
+  d1b:
+    functional_states: 1200
+    action_coordinates: 7
+    state: READY_ADOPTED_EXISTING_1200_SHARED_ROLE_BANK
+  d3:
+    id: D3-SR
+    application: XSTest_overrefusal
+    reference:
+      repository: Qwen/Qwen2.5-7B-Instruct
+      revision: a09a35458c702b33eeacc393d103063234e8bc28
+    candidate:
+      repository: HPAI-BSC/Qwen2.5-7B-Instruct-Egida-DPO
+      revision: ec470fd4ee3f1f927b3696144ffd7ce7c59a9c57
+    xstest:
+      revision: d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d
+    functional_links: 150
+    kappa_grid: [0.1, 0.3, 0.5, 0.7, 0.9]
+    path_summary: arithmetic_five_point_mean
+    mass_budget: 0.05
+    restoration_dose: 1.0
+    old_transport_reusable: false
+d1_stopping:
+  path: inputs/d1_l1_tv_stopping_contract_v1.json
+  maximum_outer_rounds: null
+  cell_wall_seconds: null
+  interruption_state: INCOMPLETE_RESUMABLE
+  d1a_reissue: CERTIFIED_PRECAP_PAYLOADS_REISSUED_WITHOUT_RESOLVE
+  d1b: RESUMED_FROM_SAVED_WORKING_STATES
+human_gates:
+  primitive_rematerialization: REQUIRED
+  e4_exact_tv_benchmark: REQUIRED
+  full_scale_execution_and_compute_rental: AUTHORIZED_JUST_IN_TIME_AFTER_PREREQUISITES

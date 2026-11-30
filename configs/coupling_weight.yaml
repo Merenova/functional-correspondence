@@ -1,0 +1,235 @@
+experiment_id: l1_tv_unified_dfunc_coarse16_v1
+status: EXECUTION_AUTHORIZED
+frozen_utc_date: 2026-09-20
+user_ruling: "freeze E4 coarse atomization v4 and run the experiment"
+execution_authorized: true
+
+# --- BLOCKING 1: partition identity is part of certified geometry identity ----
+geometry:
+  family_id: l1-signsplit-tv-unified-dfunc-coarse16/v1
+  instance_id_rule: >
+    sha256(family_id || 0x00 || partition_arm_id || 0x00 ||
+           partition_receipt_sha256 || 0x00 || parent_fine_bank_sha256 || 0x00 ||
+           aggregation_rule_id || 0x00 || K)
+  instance_id_rule_rationale: >
+    The coarse geometry depends on K, the Option-A aggregation rule and the
+    parent fine bank as well as the partition. The partition receipt commits
+    only to the partition and its derivation, so a hash over the receipt alone
+    would not identify those by construction — it would rely on the loader
+    contract to enforce them. The loader does check them, but a standalone
+    geometry_instance_id must be scientifically complete on its own.
+  geometry_instance_additional_bindings:
+    aggregation_rule_id: REQUIRED
+    K: REQUIRED
+  # unchanged from the fine lineage
+  amount: mean_item_sum_readout_abs_effect
+  role: linear_positive_block_then_negative_block_l1_normalized
+  cost: total_variation
+  zero_atom_role: TYPED_UNDEFINED
+  zero_endpoint: ZERO_ENDPOINT_FUNCTIONAL_MASS
+  reduction: adjacent_leaf_float64
+
+coarse_atomization:
+  K: 16
+  aggregation: OPTION_A_SUM_MEMBER_FIRST_ORDER_EFFECTS_THEN_DERIVE
+  aggregation_formula: "g_G(x) = sum_{r in G} g_r(x); A_G = mean|g_G|; rho_G = [g_G+, (-g_G)+]/sum|g_G|"
+  claim_scope: FIRST_ORDER_EFFECT_OF_JOINT_GROUPED_DIRECTION
+  not_a_claim: NOT_THE_EXACT_EFFECT_OF_ABLATING_THE_GROUP
+  mass_conservation: NOT_CONSERVED_BY_DESIGN
+  measured_mass_retention_olmo_general: "0.336-0.358 of fine total; median cancellation ratio 0.31-0.33"
+  absolute_mass_pooling_with_fine_lineage: PROHIBITED
+  grouping_scope: WITHIN_ONE_NATIVE_MATRIX_NEVER_STRADDLING
+  partition_derivation: REFERENCE_ENDPOINT_ONLY_APPLIED_IDENTICALLY_TO_BOTH
+  target_derived_partition: PROHIBITED
+
+  # --- BLOCKING 2: lens dependence stated, primary arm is lens-invariant ------
+  arms:
+    contiguous_k16:
+      role: PRIMARY_STRUCTURAL_GEOMETRY
+      lens_invariant_partition: true
+      allowed_for_primary_cross_lens_contrast: true
+      rationale: >
+        Derived from native block structure only, so the identical partition
+        applies at every lens. Cross-lens delta_lens(T) therefore varies the
+        lens alone.
+    balanced_tv_kmedoids_defined_only_v1:
+      role: PARTITION_SENSITIVITY_ONLY
+      lens_invariant_partition: false
+      allowed_for_primary_cross_lens_contrast: false
+      rationale: >
+        Derived from functional roles, so a General-derived and an
+        Instruction-derived partition need not coincide. Using it for a primary
+        cross-lens contrast would vary lens AND atomization together and
+        confound delta_lens(T). Promotion to primary requires the authority to
+        first specify a single lens-independent derivation rule.
+      undefined_atoms:
+        similarity_objective: EXCLUDED
+        defined_atom_clustering: CAPACITY_16
+        defined_remainder_rule: APPEND_TO_UNDEFINED_TAIL
+        tail_ordering: CANONICAL_NATIVE_ATOM_ID
+        tail_chunk_size: 16
+        full_partition_required: true
+        no_atom_duplication_or_omission: REQUIRED
+        closure_identity: "floor(D/16) + ((D mod 16) + U)/16 == block_size/16, verified per block, fail closed"
+        semantics_note: >
+          The dead-group difference between contiguous and role-coherent
+          grouping is partition semantics, not a defect. Forced-dead total for
+          any rule that segregates undefined atoms is sum_b floor(U_b/16);
+          contiguous scores lower only because its native ordering scatters
+          undefined atoms into otherwise-live groups. Measured on OLMo general:
+          15 of 224 blocks carry undefined atoms, layer 4 q_proj alone holds 691
+          and forces 43 dead groups.
+      approximation_disclosure: >
+        The implementation is a documented approximation, NOT exact balanced
+        k-medoids: farthest-first seeding, then alternating capacitated greedy
+        nearest-medoid assignment with exact intra-cluster medoid reselection.
+        The receipt must record this verbatim.
+
+e4:
+  functional_axis: ordered_mass256_then_role512
+  item_count: 768
+  # User ruling: coarse weight runs the FULL nine-point grid. Coarse is ~256x
+  # cheaper than fine, so the per-task freeze (which existed only because fine
+  # high-kappa was unaffordable) does not apply here.
+  kappa_grid: [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
+  kappa_scope_selection:
+    basis: PRE_OUTCOME_COMPUTATIONAL_FEASIBILITY
+    outcome_inspection_before_freeze: PROHIBITED
+    note: >
+      The full grid is strictly more complete than the fine lineage's
+      computationally truncated scope, and is frozen before any coarse outcome
+      exists. Recorded explicitly so it cannot later read as kappa 0.8/0.9
+      having been added because they produced favourable results.
+  kappa_scope_note: >
+    inputs/l1_tv_e4_kappa_scope_freeze_v2.json constrains the FINE
+    lineage only. It does not apply to this geometry family.
+  edge_rule: strict_cost_less_than_kappa
+  cost_universe: COMPLETE_CARTESIAN
+  solver: cupdlpx
+  certificate:                       # identical to fine
+    policy_id: user-global-LP-gap-only/scale-aware-1e-5/v1
+    scaled_global_lp_gap_tolerance: 1.0e-5
+    exact_primal_feasibility: REQUIRED
+    complete_exact_tv_coverage: REQUIRED
+  execution_limits:                  # identical to fine
+    cupdlpx_call_seconds: 600
+    cupdlpx_working_tolerance: 1.0e-10
+    maximum_outer_rounds: 12
+    cell_wall_seconds: 72000
+    exhaustion_state: UNCERTIFIED_RESUMABLE
+  kappa_warm_start:                  # identical to fine
+    direction: FORWARD_ONLY
+    initial_cold_kappa: 0.1
+    donor: NEAREST_CERTIFIED_LOWER_KAPPA
+    maximum_delta_kappa: 0.3
+    reseed_running_cell: false
+    independent_target_certificate: REQUIRED
+
+downstream:
+  # --- BLOCKING 3: E4-R recomputes; only item panels are reused --------------
+  e4r:
+    item_panels: REUSE_UNCHANGED
+    weight_support_selection: RECOMPUTE_FROM_COARSE_E4
+    induced_activation_support: RECOMPUTE
+    exact_restoration: RERUN
+    fine_artifact: IMMUTABLE_SEPARATE_LINEAGE
+    rationale: >
+      The selected weight support U_W changes under coarse atomization, so the
+      induced activation perturbation and therefore U_A can change too. Only the
+      frozen item panels (128/64/128, item axis) carry over unchanged.
+
+  # --- BLOCKING 4: explicit group-level score, explicit scope ----------------
+  e5w_coarse_rebuild:
+    user_ruling: "Built E5 W source atom again"
+    rule_id: registered_target_slice_L2_theta_sft_minus_theta_base_descending_canonical_coarse_atom_id_tie
+    rule_source: inputs/l1_tv_fixed_downstream_inputs_v1.json (e5_selectors.weight_change)
+    group_score_formula: "D_G = || theta_1,G - theta_0,G ||_2 = sqrt( sum_{r in G} || theta_1,r - theta_0,r ||_2^2 )"
+    group_score_note: >
+      L2 norm of the concatenated parameter delta over the group's member
+      slices. Equivalently the root-sum-of-squares of member slice L2 norms.
+      The union-of-slices statement alone does not define a ranking score.
+    group_score_precondition:
+      member_parameter_supports_pairwise_disjoint: REQUIRED
+      check: >
+        The root-sum-of-squares equivalence holds only if member slices share no
+        parameter entry. Members are distinct rows or columns of one native
+        matrix under enumerate_native_weight_slices, so this holds by
+        construction — but it must be CHECKED, not assumed.
+    ordering: DESCENDING_BY_D_G
+    tie_break: CANONICAL_COARSE_ATOM_ID_ASCENDING
+    count_per_cell: 4
+    count_campaign_total: 16
+    count_scope_note: >
+      Matches the fine artifact's structure, verified: e5.weight holds 16
+      entries spread 4 per (edge_id, lens) across 4 cells.
+    ordering_constraint: MUST_BE_FROZEN_BEFORE_ANY_COARSE_OUTCOME_IS_EXAMINED
+    first_genuine_application_note: >
+      The fine 16 were carried over under selection_basis
+      "existing_approved_v2_singleton_cases_only_no_reselection" and were never
+      freshly selected by this rule. The coarse rebuild is its first genuine
+      application.
+    fine_artifact: IMMUTABLE_NOT_MODIFIED
+
+  e3_refresh:
+    required_per_partition_arm: true
+    statement: COARSE_E3_MUST_RERUN_FIRST_ORDER_VS_EXACT
+    execution_parallel_with_e4: ALLOWED
+    qualified_claim_requires_matching_arm_e3: true
+    failure_scope: PARTITION_ARM_LOCAL
+    balanced_partition_selection_scope:
+      partition_uses_reference_fo_roles: true
+      exact_effects_used_in_partition_derivation: PROHIBITED
+      interpretation: CONDITIONAL_FIDELITY_OF_PRESELECTED_FO_DEFINED_PARTITION
+      reading_guard: >
+        The balanced partition is constructed from reference-endpoint FO roles,
+        and E3 compares FO against exact. The FO side therefore shares
+        information with the partition construction, so balanced-arm E3 is NOT
+        an independent qualification. It is conditional: does a functionally
+        coherent partition, selected from FO role geometry, survive exact
+        grouped intervention. Exact effects never enter partition derivation,
+        so this is conditional rather than circular. A balanced E3 result that
+        looks stronger than contiguous E3 MUST NOT be read as independent
+        validation of the partition.
+      unconditional_arm: contiguous_k16
+      unconditional_arm_note: >
+        contiguous_k16's partition is derived from native block structure alone,
+        with no dependence on any measured effect, so its E3 is the clean
+        unconditional grouped-atom fidelity qualification.
+    rationale: >
+      E3 is not a compute blocker for coarse E4 execution, but no qualified
+      coarse-WeightDiff claim may be released for an arm whose own E3 fails.
+      Scope is arm-local: an E3_contiguous failure blocks the primary contiguous
+      WeightDiff claim only, and an E3_balanced failure leaves the balanced
+      sensitivity arm unqualified without contaminating the primary geometry.
+
+  e5a: UNAFFECTED_ACTIVATION_ONLY
+
+lineage:
+  supersedes: NOTHING
+  fine_lineage_status: IMMUTABLE_AND_SEPARATELY_CITABLE
+  pooling_with_fine: PROHIBITED_DIFFERENT_ATOMIZATION_AND_GEOMETRY_ID
+  framework_relationship: >
+    The coarse system is the SAME functional-correspondence framework with a
+    different atomization — not a different scientific framework. Pooling is
+    prohibited because atomization and geometry id differ, not because the
+    method does.
+  incomparable_quantities: "absolute functional mass (only ~34% survives grouping); atom counts"
+
+companion_change_required:
+  coarse_loader: FORK_DO_NOT_WIDEN
+  reason: >
+    load_l1_tv_e4_execution_policy checks geometry.id == GEOMETRY_ID (fine).
+    With the full nine-point grid above, the kappa_grid == E4_KAPPAS check now
+    passes, so the geometry identity is the only remaining incompatibility.
+    Widening the existing loader would weaken the fine lineage's fail-closed
+    checks; forking preserves them.
+  coarse_loader_must_fail_closed_on:
+    - specification_sha256
+    - partition_receipt_sha256
+    - parent_fine_bank_sha256
+    - aggregation_rule_id
+    - K
+    - reference_endpoint_identity_repository_and_revision
+    - partition_arm_id
+    - geometry_instance_id
+    - kappa_grid
